@@ -18,6 +18,7 @@ if str(REPO) in sys.path:
 sys.path = [p for p in sys.path if os.path.abspath(p or ".") != str(REPO)]
 
 from docx import Document  # noqa: E402
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT  # noqa: E402
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT  # noqa: E402
 from docx.oxml import OxmlElement  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
@@ -27,11 +28,14 @@ OUT = REPO / "docx" / "Loh-Jyh-Yeong-CV.docx"
 SANS = "Arial"
 INK = "11161A"
 MUTED = "5B6570"
+BODY = "242B31"
 GREEN = "06B64E"
 GREEN_TEXT = "046B2F"
 TINT = "E9FAEF"
 CHIP_BORDER = "CDEED9"
-RULE = "DCE6DF"
+RULE = "DFE7E1"
+ENTRY_RULE = "EDF1EE"
+CARD = "FBFEFD"
 CONTENT_CM = 17.0
 
 NAME = "Loh Jyh Yeong"
@@ -118,6 +122,13 @@ def set_font(run, name=SANS, size=10, color=INK, bold=False, italic=False):
         rfonts.set(qn(attr), name)
 
 
+def set_character_spacing(run, twips):
+    rpr = run._element.get_or_add_rPr()
+    spacing = OxmlElement("w:spacing")
+    spacing.set(qn("w:val"), str(twips))
+    rpr.append(spacing)
+
+
 def style_para(paragraph, before=0, after=0, line=1.15, align=None, keep=False, keep_next=False):
     pf = paragraph.paragraph_format
     pf.space_before = Pt(before)
@@ -138,7 +149,7 @@ def add_para(doc, text="", size=10, color=INK, bold=False, italic=False, before=
     return p
 
 
-def add_hyperlink(paragraph, text, url, size=9.5, color=MUTED):
+def add_hyperlink(paragraph, text, url, size=9, color=MUTED, bold=False):
     part = paragraph.part
     rid = part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
     hyperlink = OxmlElement("w:hyperlink")
@@ -149,10 +160,20 @@ def add_hyperlink(paragraph, text, url, size=9.5, color=MUTED):
     for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
         rfonts.set(qn(attr), SANS)
     rpr.append(rfonts)
-    sz = OxmlElement("w:sz"); sz.set(qn("w:val"), str(int(size * 2))); rpr.append(sz)
-    szcs = OxmlElement("w:szCs"); szcs.set(qn("w:val"), str(int(size * 2))); rpr.append(szcs)
-    c = OxmlElement("w:color"); c.set(qn("w:val"), color); rpr.append(c)
-    u = OxmlElement("w:u"); u.set(qn("w:val"), "single"); rpr.append(u)
+    if bold:
+        rpr.append(OxmlElement("w:b"))
+    sz = OxmlElement("w:sz")
+    sz.set(qn("w:val"), str(int(size * 2)))
+    rpr.append(sz)
+    szcs = OxmlElement("w:szCs")
+    szcs.set(qn("w:val"), str(int(size * 2)))
+    rpr.append(szcs)
+    c = OxmlElement("w:color")
+    c.set(qn("w:val"), color)
+    rpr.append(c)
+    u = OxmlElement("w:u")
+    u.set(qn("w:val"), "single")
+    rpr.append(u)
     run.append(rpr)
     t = OxmlElement("w:t")
     t.set(qn("xml:space"), "preserve")
@@ -174,6 +195,68 @@ def add_bottom_border(paragraph, color=GREEN, size=12, space=2):
     ppr.append(pbdr)
 
 
+def set_table_borders(table, color=RULE, size=4, **edges):
+    """Set table borders. Pass e.g. top='nil', bottom=(GREEN, 12), insideV=(RULE, 4)."""
+    tbl_pr = table._tbl.tblPr
+    borders = OxmlElement("w:tblBorders")
+    defaults = {"top": "nil", "left": "nil", "bottom": "nil", "right": "nil", "insideH": "nil", "insideV": "nil"}
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        value = edges.get(edge, defaults[edge])
+        el = OxmlElement(f"w:{edge}")
+        if value == "nil" or value is None:
+            el.set(qn("w:val"), "nil")
+        else:
+            edge_color, edge_size = value if isinstance(value, tuple) else (color, size)
+            el.set(qn("w:val"), "single")
+            el.set(qn("w:sz"), str(edge_size))
+            el.set(qn("w:space"), "0")
+            el.set(qn("w:color"), edge_color)
+        borders.append(el)
+    tbl_pr.insert_element_before(
+        borders,
+        "w:shd",
+        "w:tblLayout",
+        "w:tblCellMar",
+        "w:tblLook",
+        "w:tblCaption",
+        "w:tblDescription",
+    )
+
+
+def set_cell_shading(cell, fill):
+    tc_pr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    tc_pr.append(shd)
+
+
+def set_cell_margins(cell, top=0.0, start=0.0, bottom=0.0, end=0.0):
+    tc_pr = cell._tc.get_or_add_tcPr()
+    tc_mar = OxmlElement("w:tcMar")
+    for tag, cm in (("top", top), ("start", start), ("bottom", bottom), ("end", end)):
+        el = OxmlElement(f"w:{tag}")
+        el.set(qn("w:w"), str(int(round(cm * 567))))
+        el.set(qn("w:type"), "dxa")
+        tc_mar.append(el)
+    tc_pr.append(tc_mar)
+
+
+def set_col_widths(table, widths):
+    table.autofit = False
+    for row in table.rows:
+        for idx, width in enumerate(widths):
+            row.cells[idx].width = width
+            tc_pr = row.cells[idx]._tc.get_or_add_tcPr()
+            tc_w = tc_pr.find(qn("w:tcW"))
+            if tc_w is None:
+                tc_w = OxmlElement("w:tcW")
+                tc_pr.append(tc_w)
+            tc_w.set(qn("w:w"), str(int(round(width.cm * 567))))
+            tc_w.set(qn("w:type"), "dxa")
+
+
 def set_outline(paragraph, level):
     ppr = paragraph._p.get_or_add_pPr()
     out = OxmlElement("w:outlineLvl")
@@ -181,16 +264,19 @@ def set_outline(paragraph, level):
     ppr.append(out)
 
 
-def heading(doc, text):
-    p = add_para(doc, before=10, after=4, line=1.15, keep_next=True)
+def cell_para(cell, first=False, before=0, after=0, line=1.1, align=None):
+    p = cell.paragraphs[0] if first else cell.add_paragraph()
+    style_para(p, before=before, after=after, line=line, align=align)
+    return p
+
+
+def heading(doc, text, before=11, after=5):
+    p = add_para(doc, before=before, after=after, line=1.0, keep_next=True)
     marker = p.add_run("■  ")
     set_font(marker, size=8.5, color=GREEN, bold=True)
     label = p.add_run(text.upper())
     set_font(label, size=9.5, color=GREEN_TEXT, bold=True)
-    rpr = label._element.get_or_add_rPr()
-    spacing = OxmlElement("w:spacing")
-    spacing.set(qn("w:val"), "30")
-    rpr.append(spacing)
+    set_character_spacing(label, 30)
     add_bottom_border(p, color=RULE, size=6, space=4)
     set_outline(p, 1)
     return p
@@ -205,91 +291,136 @@ def bullet(doc, text):
     marker = p.add_run("▪  ")
     set_font(marker, size=8.5, color=GREEN)
     body = p.add_run(text)
-    set_font(body, size=9.5, color="242B31")
+    set_font(body, size=9.6, color=BODY)
     return p
 
 
-def add_skill_row(doc):
-    p = add_para(doc, before=0, after=2, line=1.25)
-    for i, (label, items) in enumerate(SKILL_GROUPS):
-        lab = p.add_run(f"{label}: ")
-        set_font(lab, size=9.3, color=GREEN_TEXT, bold=True)
-        val = p.add_run(items)
-        set_font(val, size=9.3, color="242B31")
-        if i < len(SKILL_GROUPS) - 1:
-            sep = p.add_run("  •  ")
-            set_font(sep, size=9.3, color=MUTED)
+def build_header(doc):
+    table = doc.add_table(rows=1, cols=2)
+    set_table_borders(table, bottom=(GREEN, 12))
+    set_col_widths(table, [Cm(11.2), Cm(5.8)])
+    left, right = table.rows[0].cells
+    left.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
+    right.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
+    set_cell_margins(left, top=0, start=0, bottom=0.18, end=0.3)
+    set_cell_margins(right, top=0, start=0.3, bottom=0.18, end=0)
+
+    p = cell_para(left, first=True, line=1.0)
+    eyebrow = p.add_run("CURRICULUM VITAE")
+    set_font(eyebrow, size=8.2, color=MUTED, bold=True)
+    set_character_spacing(eyebrow, 40)
+
+    p = cell_para(left, before=4, line=1.0)
+    set_font(p.add_run(NAME), size=25, color=INK, bold=True)
+
+    p = cell_para(left, before=4, line=1.0)
+    set_font(p.add_run(ROLE), size=12.5, color=GREEN_TEXT, bold=True)
+
+    for i, (text, url) in enumerate(CONTACTS):
+        p = cell_para(right, first=(i == 0), before=0, after=0, line=1.12, align=WD_ALIGN_PARAGRAPH.RIGHT)
+        marker = p.add_run("▪  ")
+        set_font(marker, size=8, color=GREEN, bold=True)
+        add_hyperlink(p, text, url, size=9, color=MUTED)
+    return table
+
+
+def build_skills(doc):
+    table = doc.add_table(rows=1, cols=len(SKILL_GROUPS))
+    widths = [Cm(CONTENT_CM / len(SKILL_GROUPS))] * len(SKILL_GROUPS)
+    set_table_borders(
+        table,
+        top=(CHIP_BORDER, 12),
+        left=(RULE, 4),
+        bottom=(RULE, 4),
+        right=(RULE, 4),
+        insideV=(RULE, 4),
+    )
+    set_col_widths(table, widths)
+    for idx, (label, items) in enumerate(SKILL_GROUPS):
+        cell = table.rows[0].cells[idx]
+        set_cell_shading(cell, CARD)
+        set_cell_margins(cell, top=0.14, start=0.15, bottom=0.14, end=0.15)
+        p = cell_para(cell, first=True, line=1.0)
+        run = p.add_run(label.upper())
+        set_font(run, size=8.2, color=GREEN_TEXT, bold=True)
+        set_character_spacing(run, 6)
+        p = cell_para(cell, before=3, line=1.18)
+        set_font(p.add_run(items), size=8.9, color=BODY)
+    return table
+
+
+def add_job(doc, job):
+    title_p = add_para(doc, before=7, after=0, line=1.12, keep_next=True)
+    title_p.paragraph_format.tab_stops.add_tab_stop(Cm(CONTENT_CM), WD_TAB_ALIGNMENT.RIGHT)
+    set_font(title_p.add_run(job["title"]), size=11.2, color=INK, bold=True)
+    date_run = title_p.add_run("\t" + job["date"])
+    set_font(date_run, size=9, color=MUTED)
+
+    org_p = add_para(doc, before=1, after=0, line=1.1, keep_next=True)
+    set_font(org_p.add_run(job["org"]), size=9.8, color=GREEN_TEXT, bold=True)
+
+    loc_p = add_para(doc, before=0, after=2, line=1.1, keep_next=True)
+    set_font(loc_p.add_run(job["location"]), size=8.8, color=MUTED)
+
+    for b in job["bullets"]:
+        bullet(doc, b)
+
+    tech_p = add_para(doc, before=3, after=6, line=1.12)
+    set_font(tech_p.add_run("Tech Stack: "), size=8.6, color=GREEN_TEXT, bold=True)
+    set_font(tech_p.add_run(job["tech"]), size=8.6, color=MUTED)
+    add_bottom_border(tech_p, color=ENTRY_RULE, size=4, space=5)
+    return tech_p
 
 
 def build():
     doc = Document()
     normal = doc.styles["Normal"]
-    set_font(normal.font._element.rPr and normal.font, size=10, color=INK) if False else None
     normal.font.name = SANS
     normal.font.size = Pt(10)
     normal.font.color.rgb = RGBColor.from_string(INK)
     rpr = normal.element.get_or_add_rPr()
     rfonts = rpr.find(qn("w:rFonts"))
     if rfonts is None:
-        rfonts = OxmlElement("w:rFonts"); rpr.append(rfonts)
+        rfonts = OxmlElement("w:rFonts")
+        rpr.append(rfonts)
     for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
         rfonts.set(qn(attr), SANS)
+    normal.paragraph_format.space_after = Pt(0)
+    normal.paragraph_format.line_spacing = 1.15
 
     sec = doc.sections[0]
     sec.page_width = Cm(21.0)
     sec.page_height = Cm(29.7)
-    sec.top_margin = Cm(1.5)
-    sec.bottom_margin = Cm(1.5)
+    sec.top_margin = Cm(1.55)
+    sec.bottom_margin = Cm(1.55)
     sec.left_margin = Cm(1.8)
     sec.right_margin = Cm(1.8)
 
-    name_p = add_para(doc, before=0, after=0, line=1.0)
-    set_font(name_p.add_run(NAME), size=25, color=INK, bold=True)
-    role_p = add_para(doc, before=4, after=2, line=1.1)
-    set_font(role_p.add_run(ROLE), size=13, color=GREEN_TEXT, bold=True)
+    build_header(doc)
+    add_para(doc, before=0, after=0, line=1.0).paragraph_format.space_after = Pt(0)
 
-    contact_p = add_para(doc, before=0, after=8, line=1.2)
-    for i, (text, url) in enumerate(CONTACTS):
-        if i:
-            sep = contact_p.add_run("  •  ")
-            set_font(sep, size=9, color=GREEN, bold=True)
-        add_hyperlink(contact_p, text, url, size=9, color=MUTED)
-    add_bottom_border(contact_p, color=GREEN, size=12, space=6)
+    heading(doc, "Summary", before=9, after=5)
+    add_para(doc, SUMMARY, size=9.6, color=BODY, before=0, after=2, line=1.3)
 
-    heading(doc, "Summary")
-    add_para(doc, SUMMARY, size=9.5, color="242B31", before=0, after=2, line=1.25)
+    heading(doc, "Skills", before=9, after=5)
+    build_skills(doc)
 
-    heading(doc, "Skills")
-    add_skill_row(doc)
-
-    heading(doc, "Experience")
+    heading(doc, "Experience", before=10, after=4)
     for job in JOBS:
-        title_p = add_para(doc, before=8, after=0, line=1.15, keep_next=True)
-        title_p.paragraph_format.tab_stops.add_tab_stop(Cm(CONTENT_CM), WD_TAB_ALIGNMENT.RIGHT)
-        set_font(title_p.add_run(job["title"]), size=11, color=INK, bold=True)
-        date_run = title_p.add_run("\t" + job["date"])
-        set_font(date_run, size=9, color=MUTED)
-        org_p = add_para(doc, before=1, after=0, line=1.15, keep_next=True)
-        set_font(org_p.add_run(job["org"]), size=9.8, color=GREEN_TEXT, bold=True)
-        loc_p = add_para(doc, before=0, after=3, line=1.15, keep_next=True)
-        set_font(loc_p.add_run(job["location"]), size=9, color=MUTED)
-        for b in job["bullets"]:
-            bullet(doc, b)
-        tech_p = add_para(doc, before=3, after=0, line=1.15)
-        set_font(tech_p.add_run("Tech Stack: "), size=8.8, color=GREEN_TEXT, bold=True)
-        set_font(tech_p.add_run(job["tech"]), size=8.8, color=MUTED)
+        add_job(doc, job)
 
-
-    heading(doc, "Education")
-    edu_p = add_para(doc, before=0, after=1, line=1.15)
+    heading(doc, "Education", before=10, after=4)
+    edu_p = add_para(doc, before=0, after=1, line=1.12, keep_next=True)
+    edu_p.paragraph_format.tab_stops.add_tab_stop(Cm(CONTENT_CM), WD_TAB_ALIGNMENT.RIGHT)
     set_font(edu_p.add_run(EDUCATION["degree"]), size=10, color=INK, bold=True)
-    school_p = add_para(doc, before=0, after=1, line=1.15)
-    set_font(school_p.add_run(EDUCATION["school"]), size=9.3, color=MUTED)
-    date_p = add_para(doc, before=0, after=0, line=1.15)
-    set_font(date_p.add_run(EDUCATION["date"]), size=9, color=MUTED)
+    set_font(edu_p.add_run("\t" + EDUCATION["date"]), size=9, color=MUTED)
+    school_p = add_para(doc, before=0, after=0, line=1.12)
+    set_font(school_p.add_run(EDUCATION["school"]), size=9.2, color=MUTED)
 
     doc.core_properties.title = f"{NAME} — CV"
     doc.core_properties.author = NAME
+    doc.core_properties.subject = "Curriculum Vitae"
+    doc.core_properties.keywords = "Technology Lead, React Native, Next.js, Laravel, Go, AWS"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(OUT))
     return OUT

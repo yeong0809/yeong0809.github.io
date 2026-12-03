@@ -5,10 +5,10 @@ Personal CV site for **Loh Jyh Yeong**, live at <https://yeong0809.github.io/>.
 ## What's included
 
 - `index.html` — static CV page (responsive, accessible, print-first).
-- `assets/css/cv.css` — styles, design tokens, and 2-page A4 print rules.
+- `assets/css/cv.css` — styles, design tokens, and screen-matched A4 print rules.
 - `assets/favicon.svg`, `assets/og-image.png` — favicon and social preview.
 - `assets/og-image.svg` — editable source for the social preview.
-- `docx/Loh-Jyh-Yeong-CV.docx` — downloadable Word CV.
+- `docx/Loh-Jyh-Yeong-CV.docx` — downloadable Word CV with the same two-column header, green skills cards, and section rhythm as the web page.
 - `exports/Loh-Jyh-Yeong-CV.pdf` — downloadable 2-page A4 PDF.
 - `scripts/build_cv.py` — reproducible DOCX generator.
 - `info.md` — raw source notes used for the CV content.
