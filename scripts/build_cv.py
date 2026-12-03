@@ -48,9 +48,9 @@ CONTACTS = [
     ("github.com/yeong0809", "https://github.com/yeong0809"),
 ]
 SUMMARY = (
-    "Technology Lead with 8+ years delivering web and mobile products across fintech and payments. "
-    "Hands-on in React Native, Next.js/React, Laravel, Go, and AWS, with strengths in architecture, secure delivery, "
-    "CI/CD, and mentoring; experienced in VAPT/ISO27001/OWASP practices and AI-assisted delivery workflows."
+    "Technology Lead with 8+ years in fintech and payments. Leads a 6-person team at 99.9% annual uptime "
+    "with weekly releases and sub-1-hour MTTR; delivered 1,000+ merchant integrations and 500k in monthly sales. "
+    "Hands-on in React Native, Next.js, Laravel, Go, and AWS, with VAPT/ISO27001/OWASP and AI-assisted delivery."
 )
 SKILL_GROUPS = [
     ("Frontend / Mobile", "React Native, Next.js / React.js"),
