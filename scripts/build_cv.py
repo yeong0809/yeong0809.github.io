@@ -54,9 +54,9 @@ SUMMARY = (
 )
 SKILL_GROUPS = [
     ("Frontend / Mobile", "React Native, Next.js / React.js"),
-    ("Backend", "Laravel, PHP, Go, SQL, Java"),
-    ("Cloud / DevOps", "AWS Services, Git, Bash Script"),
-    ("Testing / Quality", "Jest, Detox"),
+    ("Backend", "Laravel, PHP, Go, Java, MySQL, Redis"),
+    ("Cloud / DevOps", "AWS (ECS, ECR, EC2, S3, RDS), Docker, Git, Bash Script, GitHub Actions"),
+    ("Quality / Observability", "Jest, Detox, Playwright, CloudWatch, Prometheus, Grafana"),
 ]
 # (language, proficiency). Confirm wording with the CV owner before publishing.
 LANGUAGES = [
@@ -72,14 +72,16 @@ JOBS = [
         "date": "Aug 2022 — Present",
         "bullets": [
             "Designed and documented technical architectures, including system diagrams and external integrations across agent-assisted platforms and bank systems (Wealth Management Module, Customer Information System, Notification Management Platform).",
-            "Led a 6-person team across mobile, web, and backend, running architecture design reviews and holding 99.9% annual uptime on a weekly Monday release cadence.",
-            "Sustained incident response of under 1 hour MTTR for planned work and same-day recovery for unplanned incidents, maintaining business continuity.",
-            "Reviewed codebases to enforce code quality and security standards through VAPT, aligned with ISO27001 and OWASP Top 10 practices.",
-            "Fine-tuned deployment and release cycles for web and mobile using Bash scripts, Amazon ECS/ECR, and GitHub Actions; implemented CI/CD to automate delivery and shorten release cycles.",
+            "Led a 6-person team across mobile, web, and backend, running architecture design reviews, mentoring junior engineers, and holding 99.9% annual uptime on a weekly Monday release cadence.",
+            "Sustained incident response of under 1 hour MTTR for planned work and same-day recovery for unplanned incidents; participated in disaster recovery planning and periodic recovery drills to maintain business continuity.",
+            "Reviewed codebases to identify technical risks and enforce code quality and security standards through VAPT, aligned with ISO27001 and OWASP Top 10 practices.",
+            "Fine-tuned deployment and release cycles for web and mobile using Docker, Bash scripts, Amazon ECS/ECR, and GitHub Actions; implemented CI/CD to automate delivery and shorten release cycles.",
+            "Instrumented the platform with CloudWatch, Prometheus, and Grafana for metrics, logs, and alerting, improving visibility into production health alongside Sentry error tracking.",
+            "Estimated development effort and evaluated emerging technologies; coordinated with external service providers to scope and manage outsourced delivery, aligning daily Agile stand-ups with product and business goals.",
             "Leveraged AI-assisted development tools (OpenAI Codex, Claude Code, Cursor) to accelerate development, refactoring, debugging, documentation, and code reviews, with GitHub orchestration to automate bug fixes and feature requests while maintaining quality through human validation.",
-            "Developed client, agent, and staff-facing platforms using Next.js and built the mobile app from scratch in React Native, serving 100–200 users at ~100 requests/min across B2C and B2B; deployed web and backend on AWS and on-premise bank servers with secure LDAP and legacy (EOL) support.",
+            "Developed client, agent, and staff-facing platforms using Next.js and built the mobile app from scratch in React Native, serving 100–200 users at ~100 requests/min across B2C and B2B; deployed web and backend on AWS (EC2, S3, RDS/MySQL, ElastiCache Redis) and on-premise bank servers with secure LDAP and legacy (EOL) support.",
         ],
-        "tech": "Next.js, React.js, React Native, Laravel, Go, AWS (EC2, S3, RDS, etc.)",
+        "tech": "Next.js, React.js, React Native, Laravel, Go, Docker, MySQL, Redis, AWS (ECS, ECR, EC2, S3, RDS)",
     },
     {
         "title": "Mobile Developer",
