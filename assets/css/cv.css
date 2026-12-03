@@ -125,6 +125,11 @@ h1 {
   font-weight: 700;
   color: var(--accent-deep);
 }
+.location {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 .contact {
   list-style: none;
   margin: 0;
@@ -283,10 +288,18 @@ h2::after {
   color: var(--muted);
 }
 .tech strong { color: var(--accent-deep); }
+.languages {
+  margin: 0;
+  font-size: 12.8px;
+  color: #242b31;
+}
+.languages strong { color: var(--accent-deep); }
 .project .entry-title { margin-bottom: 7px; font-size: 13.5px; color: var(--accent-deep); }
 .education { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
 
-@media (max-width: 760px) {
+/* Screen only: at A4 print width the content box is ~703px, which would
+   otherwise fall under these breakpoints and collapse the print layout. */
+@media screen and (max-width: 760px) {
   .page-shell { width: min(calc(100% - 20px), var(--content)); margin: 16px auto 24px; }
   .toolbar { align-items: stretch; flex-direction: column; }
   .page { padding: 28px 22px 32px; }
@@ -295,7 +308,7 @@ h2::after {
   .entry-date { white-space: normal; }
   .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 480px) {
+@media screen and (max-width: 480px) {
   .skills-grid { grid-template-columns: 1fr; }
   .toolbar-actions { width: 100%; }
   .btn { flex: 1 1 auto; text-align: center; }
