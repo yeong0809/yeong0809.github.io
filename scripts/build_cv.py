@@ -87,7 +87,7 @@ JOBS = [
         "location": "Bangsar South, Kuala Lumpur",
         "date": "Aug 2019 — Jul 2022",
         "bullets": [
-            "Developed and maintained cross-platform mobile apps for iOS and Android using React Native.",
+            "Developed and maintained cross-platform mobile apps for iOS and Android using React Native, supporting around 100 users.",
             "Built and deployed 3 React Native e-commerce apps with tiered commissions, PWP, notifications, and local payment gateways, contributing to roughly 500k in monthly sales.",
             "Collaborated with cross-functional teams and integrated external APIs and third-party data sources to define, design, and deliver new features.",
             "Investigated user-reported issues via Play Store/App Store reviews, customer service emails, and Sentry logs, implementing long-term fixes and ensuring compliant App Store/Play Store releases.",
