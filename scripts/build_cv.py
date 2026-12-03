@@ -40,6 +40,7 @@ CONTENT_CM = 17.0
 
 NAME = "Loh Jyh Yeong"
 ROLE = "Technology Lead"
+LOCATION = "Kuala Lumpur, Malaysia"
 CONTACTS = [
     ("(+60) 12-931 1338", "tel:+60129311338"),
     ("yeong-0809@hotmail.com", "mailto:yeong-0809@hotmail.com"),
@@ -56,6 +57,12 @@ SKILL_GROUPS = [
     ("Backend", "Laravel, PHP, Go, SQL, Java"),
     ("Cloud / DevOps", "AWS Services, Git, Bash Script"),
     ("Testing / Quality", "Jest, Detox"),
+]
+# (language, proficiency). Confirm wording with the CV owner before publishing.
+LANGUAGES = [
+    ("English", "Professional working proficiency"),
+    ("Malay", "Professional working proficiency"),
+    ("Mandarin", "Native proficiency"),
 ]
 JOBS = [
     {
@@ -294,7 +301,7 @@ def heading(doc, text, before=11, after=5):
 
 def bullet(doc, text):
     p = doc.add_paragraph()
-    style_para(p, before=0, after=2, line=1.2)
+    style_para(p, before=0, after=1, line=1.18)
     pf = p.paragraph_format
     pf.left_indent = Cm(0.42)
     pf.first_line_indent = Cm(-0.32)
@@ -306,57 +313,44 @@ def bullet(doc, text):
 
 
 def build_header(doc):
-    table = doc.add_table(rows=1, cols=2)
-    set_table_borders(table, bottom=(GREEN, 12))
-    set_col_widths(table, [Cm(10.8), Cm(6.2)])
-    left, right = table.rows[0].cells
-    left.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
-    right.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
-    set_cell_margins(left, top=0, start=0, bottom=0.18, end=0.3)
-    set_cell_margins(right, top=0, start=0.3, bottom=0.18, end=0)
+    """Single-column header: name first, then role, location, contacts.
 
-    p = cell_para(left, first=True, line=1.0)
-    eyebrow = p.add_run("CURRICULUM VITAE")
-    set_font(eyebrow, size=8.2, color=MUTED, bold=True)
-    set_character_spacing(eyebrow, 40)
+    Everything is in body paragraphs rather than a table so parsers read it
+    in a predictable order (name, then contacts).
+    """
+    p = add_para(doc, before=0, after=0, line=1.0)
+    set_font(p.add_run(NAME), size=22, color=INK, bold=True)
 
-    p = cell_para(left, before=4, line=1.0)
-    set_font(p.add_run(NAME), size=25, color=INK, bold=True)
-
-    p = cell_para(left, before=4, line=1.0)
+    p = add_para(doc, before=3, after=0, line=1.0)
     set_font(p.add_run(ROLE), size=12.5, color=GREEN_TEXT, bold=True)
 
+    p = add_para(doc, before=3, after=0, line=1.15)
+    set_font(p.add_run(LOCATION), size=9.4, color=MUTED)
+
+    p = add_para(doc, before=2, after=2, line=1.25)
     for i, (text, url) in enumerate(CONTACTS):
-        p = cell_para(right, first=(i == 0), before=0, after=0, line=1.12, align=WD_ALIGN_PARAGRAPH.RIGHT)
-        marker = p.add_run("▪  ")
-        set_font(marker, size=8, color=GREEN, bold=True)
+        if i:
+            set_font(p.add_run("  |  "), size=9, color=MUTED)
         add_hyperlink(p, text, url, size=9, color=MUTED)
-    return table
+
+    add_bottom_border(p, color=GREEN, size=12, space=4)
+    return p
 
 
 def build_skills(doc):
-    table = doc.add_table(rows=1, cols=len(SKILL_GROUPS))
-    widths = [Cm(CONTENT_CM / len(SKILL_GROUPS))] * len(SKILL_GROUPS)
-    set_table_borders(
-        table,
-        top=(CHIP_BORDER, 12),
-        left=(RULE, 4),
-        bottom=(RULE, 4),
-        right=(RULE, 4),
-        insideV=(RULE, 4),
-    )
-    set_col_widths(table, widths)
+    """One 'Label: values' paragraph per group.
+
+    Paragraphs rather than a table: a multi-column table makes PDF engines
+    emit every label first and every value after, detaching labels from
+    their skills.
+    """
     for idx, (label, items) in enumerate(SKILL_GROUPS):
-        cell = table.rows[0].cells[idx]
-        set_cell_shading(cell, CARD)
-        set_cell_margins(cell, top=0.14, start=0.15, bottom=0.14, end=0.15)
-        p = cell_para(cell, first=True, line=1.0)
-        run = p.add_run(label.upper())
-        set_font(run, size=8.2, color=GREEN_TEXT, bold=True)
-        set_character_spacing(run, 6)
-        p = cell_para(cell, before=3, line=1.18)
-        set_font(p.add_run(items), size=8.9, color=BODY)
-    return table
+        p = add_para(doc, before=(0 if idx == 0 else 1), after=1, line=1.2)
+        run = p.add_run(f"{label}: ")
+        set_font(run, size=9.2, color=GREEN_TEXT, bold=True)
+        set_font(p.add_run(items), size=9.4, color=BODY)
+        add_bottom_border(p, color=RULE, size=4, space=3)
+    return doc
 
 
 def add_job(doc, job):
@@ -382,7 +376,9 @@ def add_job(doc, job):
     return tech_p
 
 
-def build():
+def build(out: Path | None = None):
+    """Build the CV as a single-column, table-free document that parses
+    cleanly in applicant tracking systems."""
     doc = Document()
     normal = doc.styles["Normal"]
     normal.font.name = SANS
@@ -407,19 +403,18 @@ def build():
     sec.right_margin = Cm(1.8)
 
     build_header(doc)
-    add_para(doc, before=0, after=0, line=1.0).paragraph_format.space_after = Pt(0)
 
-    heading(doc, "Summary", before=9, after=5)
+    heading(doc, "Summary", before=7, after=4)
     add_para(doc, SUMMARY, size=9.6, color=BODY, before=0, after=2, line=1.3)
 
-    heading(doc, "Skills", before=9, after=5)
+    heading(doc, "Skills", before=7, after=4)
     build_skills(doc)
 
-    heading(doc, "Experience", before=10, after=4)
+    heading(doc, "Experience", before=8, after=3)
     for job in JOBS:
         add_job(doc, job)
 
-    heading(doc, "Education", before=10, after=4)
+    heading(doc, "Education", before=8, after=3)
     edu_p = add_para(doc, before=0, after=1, line=1.12, keep_next=True)
     edu_p.paragraph_format.tab_stops.add_tab_stop(Cm(CONTENT_CM), WD_TAB_ALIGNMENT.RIGHT)
     set_font(edu_p.add_run(EDUCATION["degree"]), size=10, color=INK, bold=True)
@@ -427,15 +422,23 @@ def build():
     school_p = add_para(doc, before=0, after=0, line=1.12)
     set_font(school_p.add_run(EDUCATION["school"]), size=9.2, color=MUTED)
 
+    heading(doc, "Languages", before=8, after=3)
+    lang_p = add_para(doc, before=0, after=0, line=1.2)
+    for i, (lang, level) in enumerate(LANGUAGES):
+        if i:
+            set_font(lang_p.add_run("  |  "), size=9, color=MUTED)
+        set_font(lang_p.add_run(lang), size=9.4, color=INK, bold=True)
+        set_font(lang_p.add_run(f" ({level})"), size=9.4, color=BODY)
+
     doc.core_properties.title = f"{NAME} — CV"
     doc.core_properties.author = NAME
     doc.core_properties.subject = "Curriculum Vitae"
     doc.core_properties.keywords = "Technology Lead, React Native, Next.js, Laravel, Go, AWS"
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(str(OUT))
-    return OUT
+    target = out or OUT
+    target.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(str(target))
+    return target
 
 
 if __name__ == "__main__":
-    path = build()
-    print(path)
+    print(build())
