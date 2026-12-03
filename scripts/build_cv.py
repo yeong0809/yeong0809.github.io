@@ -245,6 +245,8 @@ def set_cell_margins(cell, top=0.0, start=0.0, bottom=0.0, end=0.0):
 
 def set_col_widths(table, widths):
     table.autofit = False
+    for idx, width in enumerate(widths):
+        table.columns[idx].width = width
     for row in table.rows:
         for idx, width in enumerate(widths):
             row.cells[idx].width = width
@@ -255,6 +257,14 @@ def set_col_widths(table, widths):
                 tc_pr.append(tc_w)
             tc_w.set(qn("w:w"), str(int(round(width.cm * 567))))
             tc_w.set(qn("w:type"), "dxa")
+
+    tbl_pr = table._tbl.tblPr
+    tbl_w = tbl_pr.find(qn("w:tblW"))
+    if tbl_w is None:
+        tbl_w = OxmlElement("w:tblW")
+        tbl_pr.insert(0, tbl_w)
+    tbl_w.set(qn("w:w"), str(int(round(sum(width.cm for width in widths) * 567))))
+    tbl_w.set(qn("w:type"), "dxa")
 
 
 def set_outline(paragraph, level):
@@ -298,7 +308,7 @@ def bullet(doc, text):
 def build_header(doc):
     table = doc.add_table(rows=1, cols=2)
     set_table_borders(table, bottom=(GREEN, 12))
-    set_col_widths(table, [Cm(11.2), Cm(5.8)])
+    set_col_widths(table, [Cm(10.8), Cm(6.2)])
     left, right = table.rows[0].cells
     left.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
     right.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP

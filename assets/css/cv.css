@@ -302,38 +302,32 @@ h2::after {
 }
 
 @media print {
-  @page { size: A4; margin: 12mm 13mm; }
+  @page { size: A4; margin: 10mm 12mm; }
   :root { --bg: #fff; }
-  body { background: #fff; font-size: 10.2pt; line-height: 1.48; }
+  html, body {
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .page-shell { width: auto; margin: 0; }
   .toolbar, .skip-link { display: none !important; }
   .page { box-shadow: none; padding: 0; max-width: none; }
-  .masthead { padding-bottom: 12pt; margin-bottom: 16pt; }
-  .eyebrow { margin-bottom: 6pt; font-size: 9pt; }
-  h1 { font-size: 31pt; }
-  .role { margin-top: 7pt; font-size: 12.8pt; }
-  .contact { gap: 4pt; font-size: 9.4pt; }
-  .section { margin-bottom: 13pt; }
-  .summary { font-size: 10pt; line-height: 1.5; }
+  .masthead { padding-bottom: 12px; margin-bottom: 16px; }
+  h1 { font-size: 40px; }
+  .section { margin-bottom: 16px; }
+  .summary { font-size: 13px; line-height: 1.5; }
   .skills-grid { gap: 8px; }
-  .skill-group { padding: 8px 9px; }
-  .skill-group h3 { font-size: 8.6pt; }
-  .skill-group p { font-size: 9.4pt; line-height: 1.4; }
+  .skill-group { padding: 9px 10px; }
   .entry {
-    padding-bottom: 10pt;
-    margin-bottom: 10pt;
-    break-inside: auto;
-    page-break-inside: auto;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
-  .entry-head { break-after: avoid; page-break-after: avoid; margin-bottom: 6pt; }
-  .entry-title { font-size: 11pt; }
-  .entry-org { font-size: 9.8pt; }
-  .entry-meta, .tech, .entry-date { font-size: 9.2pt; }
-  .bullets { gap: 3.5pt; }
-  .bullets li { font-size: 9.9pt; line-height: 1.46; }
-  h2 { font-size: 8.8pt; margin-bottom: 8pt; break-after: avoid; page-break-after: avoid; }
+  .entry-head, h2 { break-after: avoid; page-break-after: avoid; }
+  .bullets { gap: 3px; }
+  .bullets li { font-size: 12.5px; line-height: 1.5; }
   a { text-decoration: none; }
-  .contact a { text-decoration: none; color: var(--muted); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
