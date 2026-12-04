@@ -69,15 +69,18 @@ recruiters' parsers assume the name leads. Section headings must be real text
 (not CSS pseudo-elements), and the skill labels must stay attached to their
 values.
 
-Two Chrome-specific traps, both hit before:
+Three Chrome-specific traps, all hit before:
 
 - **`position: absolute` on a pseudo-element reorders the text stream.**
   Chrome paints such elements in a later layer, so bullets appeared after the
   lines that followed them. The bullet square is drawn with
   `background-image` for this reason — do not switch it back to `::before`.
+- **Letter-spacing splits words in the text layer** ("S U M M A RY",
+  "LohJyhYeong"), which breaks ATS name detection. The screen design keeps
+  it on `h1`/`h2`; print zeroes it. Keep that override.
 - **Arial Unicode MS has no usable space glyph in Chrome's PDF writer**, which
-  merges words ("LohJyhYeong"). Stay on plain Arial. It is also not what
-  matches any other renderer, so do not "fix" widths with it.
+  merges words. Stay on plain Arial — the web PDF never needs the DOCX
+  engine's font substitution again.
 
 ### 2. Print CSS is scoped to `@media screen`
 

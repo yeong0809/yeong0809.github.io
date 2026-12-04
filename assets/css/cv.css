@@ -288,12 +288,9 @@ h2::after {
 }
 
 @media print {
-  /* Print layout: A4 with margins and typography tuned so the printed page
-     matches the downloadable PDF. Screen styles stay larger for reading. */
-  body, .page {
-    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-  }
-  @page { size: A4; margin: 13.9mm 18mm; }
+  /* The PDF is rendered from this same page, so print keeps the screen
+     design intact. Print only removes browser chrome and page furniture. */
+  @page { size: A4; margin: 12mm 14mm; }
   :root { --bg: #fff; }
   html, body {
     background: #fff;
@@ -303,32 +300,15 @@ h2::after {
   .page-shell { width: auto; margin: 0; }
   .toolbar, .skip-link { display: none !important; }
   .page { box-shadow: none; padding: 0; max-width: none; }
-  .masthead { display: block; padding-bottom: 4px; margin-bottom: 8.5px; }
-  h1 { font-size: 25pt; letter-spacing: 0; white-space: nowrap; }
-  .role { font-size: 12.5pt; margin-top: 2pt; white-space: nowrap; }
-  .location { font-size: 9.4pt; margin-top: 1pt; white-space: nowrap; }
-  .contact { display: block; font-size: 9pt; }
-  .contact li { display: inline; justify-content: normal; }
-  .contact li + li::before { content: "  |  "; }
-  .contact-icon { display: none; }
-  .contact a { text-decoration: none !important; color: var(--muted); border-bottom: 0; }
-  h2 { font-size: 11pt; margin-bottom: 4pt; letter-spacing: 0; text-transform: none; gap: 0; }
-  h2::before { display: none; }
-  .section { margin-bottom: 0; }
-  .summary { font-size: 9.6pt; line-height: 1.3; padding: 0 0 0 3pt; }
-  .skill-row { font-size: 9.4pt; padding: 1.5pt 3pt; line-height: 10.8pt; }
-  .skill-row:first-child { padding-top: 17pt; }
-  .skill-row strong { font-size: 9.2pt; }
-  .entry { padding-bottom: 3pt; margin-bottom: 3pt; break-inside: avoid; page-break-inside: avoid; }
-  .entry-title { font-size: 11.2pt; padding-left: 3pt; }
-  .entry-org { font-size: 9.8pt; margin-top: 1pt; }
-  .entry-meta { font-size: 8.8pt; margin-top: 0; }
-  .entry-date { font-size: 9pt; }
-  .entry-head { display: block; }
+  .entry { break-inside: avoid; page-break-inside: avoid; }
   .entry-head, h2 { break-after: avoid; page-break-after: avoid; }
-  .bullets li { font-size: 9.6pt; line-height: 11.35pt; margin-bottom: 0; }
-  .tech { font-size: 8.6pt; margin-top: 3pt; }
   a { text-decoration: none; }
+  /* Scale the screen layout to fit A4 width/height without restyling it. */
+  .page { zoom: 0.78; }
+  /* Letter-spacing splits words in the PDF text layer ("S U M M A RY",
+     "LohJyhYeong"), which breaks ATS name detection. Keep it screen-only. */
+  h1, h2 { letter-spacing: 0 !important; }
+}
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
