@@ -102,18 +102,12 @@ GitHub Pages, `main` branch, repo root. Push and it rebuilds automatically.
 git add -A && git commit -m "..." && git push origin main
 ```
 
-### Known state: Pages may still point at `master`
+### Branch layout
 
-The branch was renamed `master` → `main`. If Pages is still configured for
-`master`, the live site serves stale content and **the download link 404s**.
-Fix in Settings → Pages → Source, then Settings → General → Default branch,
-and only then delete the old branch:
-
-```bash
-git push origin --delete master
-```
-
-Deleting `master` while Pages still points at it takes the site down.
+GitHub Pages serves `main` (repo root); the default branch is `main` and the
+old `master` branch has been deleted. If the live site ever goes stale or the
+download link 404s, check Settings → Pages → Source first — it must be
+`main` / `/`.
 
 ### Tooling access quirk
 
