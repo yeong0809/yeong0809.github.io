@@ -167,10 +167,13 @@ h2::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--rule);
+  background: var(--accent);
 }
 .summary {
   margin: 0;
+  padding: 8px 12px;
+  background: #fbfefd;
+  border-left: 3px solid var(--accent);
   font-size: 13.5px;
   color: #242b31;
 }
@@ -184,26 +187,18 @@ h2::after {
   white-space: normal;
 }
 
-.skills-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+/* Single-column skill rows, matching the DOCX/PDF structure. */
+.skills-list { margin: 0; }
+.skill-row {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12.8px;
+  color: #242b31;
+  line-height: 1.45;
 }
-.skill-group {
-  padding: 11px 12px;
-  background: #fbfefd;
-  border: 1px solid var(--rule);
-  border-top: 2px solid var(--chip-border);
-}
-.skill-group h3 {
-  margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--accent-deep);
-}
-.skill-group p { margin: 0; font-size: 12.5px; color: #242b31; line-height: 1.45; }
+.skill-row:first-child { padding-top: 8px; }
+.skill-row:last-child { border-bottom: 0; }
+.skill-row strong { color: var(--accent-deep); font-weight: 700; }
 
 .entry {
   padding-bottom: 16px;
@@ -222,6 +217,8 @@ h2::after {
 }
 .entry-title {
   margin: 0;
+  padding-left: 9px;
+  border-left: 3px solid var(--accent);
   font-size: 14.5px;
   line-height: 1.25;
   font-weight: 700;
@@ -250,52 +247,27 @@ h2::after {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  gap: 5px;
 }
 .bullets li {
-  position: relative;
   padding-left: 15px;
+  margin-bottom: 5px;
   font-size: 12.8px;
   color: #242b31;
+  /* Marker drawn with a background image rather than an absolutely
+     positioned pseudo-element: position:absolute forces Chrome to paint
+     all bullets in a later layer, which reorders the PDF text stream. */
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  background-position: 1px 0.62em;
 }
-.bullets li::before {
-  content: "";
-  position: absolute;
-  left: 1px;
-  top: 0.62em;
-  width: 5px;
-  height: 5px;
-  background: var(--accent);
-}
+.bullets li:last-child { margin-bottom: 0; }
 .tech {
   margin: 8px 0 0;
   font-size: 11.8px;
   color: var(--muted);
 }
 .tech strong { color: var(--accent-deep); }
-.subheading {
-  margin: 10px 0 5px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent-deep);
-}
-.languages-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.language {
-  padding: 6px 10px;
-  background: #fbfefd;
-  border: 1px solid var(--rule);
-  border-top: 2px solid var(--chip-border);
-  font-size: 11.5px;
-}
-.language strong { display: block; font-size: 11.5px; color: var(--accent-deep); }
-.language span { display: block; margin-top: 2px; font-size: 10.5px; color: #242b31; line-height: 1.3; }
 .project .entry-title { margin-bottom: 7px; font-size: 13.5px; color: var(--accent-deep); }
 .education { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
 
@@ -308,17 +280,19 @@ h2::after {
   .masthead, .entry-head { grid-template-columns: 1fr; }
   .contact li { justify-content: flex-start; }
   .entry-date { white-space: normal; }
-  .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .languages-grid { grid-template-columns: 1fr; }
 }
 @media screen and (max-width: 480px) {
-  .skills-grid { grid-template-columns: 1fr; }
   .toolbar-actions { width: 100%; }
   .btn { flex: 1 1 auto; text-align: center; }
 }
 
 @media print {
-  @page { size: A4; margin: 10mm 12mm; }
+  /* Match the DOCX/PDF page setup and typography so all three formats
+     render the same CV. Screen styles remain larger for comfortable reading. */
+  body, .page {
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  }
+  @page { size: A4; margin: 13.9mm 18mm; }
   :root { --bg: #fff; }
   html, body {
     background: #fff;
@@ -328,21 +302,31 @@ h2::after {
   .page-shell { width: auto; margin: 0; }
   .toolbar, .skip-link { display: none !important; }
   .page { box-shadow: none; padding: 0; max-width: none; }
-  .masthead { padding-bottom: 12px; margin-bottom: 16px; }
-  h1 { font-size: 40px; }
-  .section { margin-bottom: 16px; }
-  .summary { font-size: 13px; line-height: 1.5; }
-  .skills-grid { gap: 8px; }
-  .skill-group { padding: 9px 10px; }
-  .entry {
-    padding-bottom: 10px;
-    margin-bottom: 10px;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
+  .masthead { display: block; padding-bottom: 4px; margin-bottom: 8.5px; }
+  h1 { font-size: 25pt; letter-spacing: 0; white-space: nowrap; }
+  .role { font-size: 12.5pt; margin-top: 2pt; white-space: nowrap; }
+  .location { font-size: 9.4pt; margin-top: 1pt; white-space: nowrap; }
+  .contact { display: block; font-size: 9pt; }
+  .contact li { display: inline; justify-content: normal; }
+  .contact li + li::before { content: "  |  "; }
+  .contact-icon { display: none; }
+  .contact a { text-decoration: none !important; color: var(--muted); border-bottom: 0; }
+  h2 { font-size: 11pt; margin-bottom: 4pt; letter-spacing: 0; text-transform: none; gap: 0; }
+  h2::before { display: none; }
+  .section { margin-bottom: 0; }
+  .summary { font-size: 9.6pt; line-height: 1.3; padding: 0 0 0 3pt; }
+  .skill-row { font-size: 9.4pt; padding: 1.5pt 3pt; line-height: 10.8pt; }
+  .skill-row:first-child { padding-top: 17pt; }
+  .skill-row strong { font-size: 9.2pt; }
+  .entry { padding-bottom: 3pt; margin-bottom: 3pt; break-inside: avoid; page-break-inside: avoid; }
+  .entry-title { font-size: 11.2pt; padding-left: 3pt; }
+  .entry-org { font-size: 9.8pt; margin-top: 1pt; }
+  .entry-meta { font-size: 8.8pt; margin-top: 0; }
+  .entry-date { font-size: 9pt; }
+  .entry-head { display: block; }
   .entry-head, h2 { break-after: avoid; page-break-after: avoid; }
-  .bullets { gap: 3px; }
-  .bullets li { font-size: 12.5px; line-height: 1.5; }
+  .bullets li { font-size: 9.6pt; line-height: 11.35pt; margin-bottom: 0; }
+  .tech { font-size: 8.6pt; margin-top: 3pt; }
   a { text-decoration: none; }
 }
 @media (prefers-reduced-motion: reduce) {
