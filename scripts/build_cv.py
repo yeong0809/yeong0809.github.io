@@ -60,16 +60,16 @@ SKILL_GROUPS = [
 ]
 # (language, proficiency). Confirm wording with the CV owner before publishing.
 LANGUAGES = [
-    ("English", "Professional working proficiency"),
-    ("Malay", "Professional working proficiency"),
-    ("Mandarin", "Native proficiency"),
+    ("English", "Professional"),
+    ("Malay", "Professional"),
+    ("Mandarin", "Native"),
 ]
 JOBS = [
     {
         "title": "Technology Lead",
         "org": "RoboWealth Sdn Bhd / AutoWealth Pvt Ltd",
         "location": "Tun Razak Exchange, Kuala Lumpur",
-        "date": "Aug 2022 — Present",
+        "date": "Aug 2022 – Present",
         "bullets": [
             "Designed and documented technical architectures, including system diagrams and external integrations across agent-assisted platforms and bank systems (Wealth Management Module, Customer Information System, Notification Management Platform).",
             "Led a 6-person team across mobile, web, and backend, running architecture design reviews, mentoring junior engineers, and holding 99.9% annual uptime on a weekly Monday release cadence.",
@@ -87,7 +87,7 @@ JOBS = [
         "title": "Mobile Developer",
         "org": "CIS IT Solutions Sdn Bhd",
         "location": "Bangsar South, Kuala Lumpur",
-        "date": "Aug 2019 — Jul 2022",
+        "date": "Aug 2019 – Jul 2022",
         "bullets": [
             "Developed and maintained cross-platform mobile apps for iOS and Android using React Native, supporting around 100 users.",
             "Built and deployed 3 React Native e-commerce apps with tiered commissions, PWP, notifications, and local payment gateways, contributing to roughly 500k in monthly sales.",
@@ -100,7 +100,7 @@ JOBS = [
         "title": "Intern / Mobile Analyst",
         "org": "GHL ePayments Sdn Bhd",
         "location": "Bandar Sri Damansara, Kuala Lumpur",
-        "date": "Feb 2018 — Aug 2019",
+        "date": "Feb 2018 – Aug 2019",
         "bullets": [
             "Developed merchant-facing mobile front-ends using React Native and built functional prototypes to validate feasibility during technical scoping.",
             "Designed and implemented RESTful API endpoints in PHP for internal tools and external integrations.",
@@ -113,7 +113,7 @@ JOBS = [
 EDUCATION = {
     "degree": "Bachelor Degree of Computer Science in Software Engineering with Honors",
     "school": "Universiti Malaysia Pahang, Pahang",
-    "date": "2014 — 2018",
+    "date": "2014 – 2018",
 }
 
 
@@ -139,20 +139,27 @@ def set_character_spacing(run, twips):
     rpr.append(spacing)
 
 
-def style_para(paragraph, before=0, after=0, line=1.15, align=None, keep=False, keep_next=False):
+def style_para(paragraph, before=0, after=0, line=1.15, align=None, keep=False, keep_next=False, font_pt=None):
     pf = paragraph.paragraph_format
     pf.space_before = Pt(before)
     pf.space_after = Pt(after)
-    pf.line_spacing = line
+    # Word's multiplier is relative to its own font metrics, which are taller
+    # than Chrome's line-height. Convert to an exact point height so the DOCX
+    # and the HTML render at the same vertical rhythm.
+    if font_pt:
+        pf.line_spacing = Pt(round(font_pt * line, 2))
+    else:
+        pf.line_spacing = line
     pf.keep_together = keep
     pf.keep_with_next = keep_next
     if align is not None:
         paragraph.alignment = align
 
 
-def add_para(doc, text="", size=10, color=INK, bold=False, italic=False, before=0, after=0, line=1.15, align=None, keep=False, keep_next=False):
+def add_para(doc, text="", size=10, color=INK, bold=False, italic=False, before=0, after=0, line=1.15, align=None, keep=False, keep_next=False, exact=False):
     p = doc.add_paragraph()
-    style_para(p, before=before, after=after, line=line, align=align, keep=keep, keep_next=keep_next)
+    style_para(p, before=before, after=after, line=line, align=align, keep=keep,
+               keep_next=keep_next, font_pt=(size if exact else None))
     if text:
         r = p.add_run(text)
         set_font(r, size=size, color=color, bold=bold, italic=italic)
@@ -319,26 +326,24 @@ def cell_para(cell, first=False, before=0, after=0, line=1.1, align=None):
 
 def heading(doc, text, before=11, after=5):
     p = add_para(doc, before=before, after=after, line=1.0, keep_next=True)
-    marker = p.add_run("■  ")
-    set_font(marker, size=8.5, color=GREEN, bold=True)
-    label = p.add_run(text.upper())
-    set_font(label, size=9.5, color=GREEN_TEXT, bold=True)
-    set_character_spacing(label, 30)
-    add_bottom_border(p, color=RULE, size=6, space=4)
+    label = p.add_run(text)
+    set_font(label, size=11, color=GREEN_TEXT, bold=True)
+    set_character_spacing(label, 20)
+    add_bottom_border(p, color=GREEN, size=8, space=4)
     set_outline(p, 1)
     return p
 
 
 def bullet(doc, text):
+    # No marker run: the web uses a CSS square, which is invisible to text
+    # extraction. Keeping the DOCX text-only makes all formats extract
+    # identically; a hanging indent preserves the visual bullet structure.
     p = doc.add_paragraph()
-    style_para(p, before=0, after=1, line=1.18)
+    style_para(p, before=0, after=0, line=1.18, font_pt=9.6)
     pf = p.paragraph_format
     pf.left_indent = Cm(0.42)
     pf.first_line_indent = Cm(-0.32)
-    marker = p.add_run("▪  ")
-    set_font(marker, size=8.5, color=GREEN)
-    body = p.add_run(text)
-    set_font(body, size=9.6, color=BODY)
+    set_font(p.add_run(text), size=9.6, color=BODY)
     return p
 
 
@@ -348,17 +353,17 @@ def build_header(doc):
     Everything is in body paragraphs rather than a table so parsers read it
     in a predictable order (name, then contacts).
     """
-    p = add_para(doc, before=0, after=0, line=1.0)
+    p = add_para(doc, before=0, after=0, line=1.0, exact=True, size=25)
     set_font(p.add_run(NAME), size=25, color=INK, bold=True)
     set_character_spacing(p.runs[0], 12)
 
-    p = add_para(doc, before=3, after=0, line=1.0)
+    p = add_para(doc, before=3, after=0, line=1.0, exact=True, size=12.5)
     set_font(p.add_run(ROLE), size=12.5, color=GREEN_TEXT, bold=True)
 
-    p = add_para(doc, before=3, after=0, line=1.15)
+    p = add_para(doc, before=3, after=0, line=1.0, exact=True, size=9.4)
     set_font(p.add_run(LOCATION), size=9.4, color=MUTED)
 
-    p = add_para(doc, before=2, after=4, line=1.25)
+    p = add_para(doc, before=2, after=4, line=1.0)
     for i, (text, url) in enumerate(CONTACTS):
         if i:
             set_font(p.add_run("  |  "), size=9, color=MUTED)
@@ -376,39 +381,42 @@ def build_skills(doc):
     their skills.
     """
     for idx, (label, items) in enumerate(SKILL_GROUPS):
-        p = add_para(doc, before=(3 if idx == 0 else 1), after=1, line=1.2)
+        p = add_para(doc, before=(1 if idx == 0 else 0), after=0, line=1.15, exact=True, size=9.4)
         run = p.add_run(f"{label}: ")
         set_font(run, size=9.2, color=GREEN_TEXT, bold=True)
         set_font(p.add_run(items), size=9.4, color=BODY)
+        shade_para(p, CARD)
         add_bottom_border(p, color=RULE, size=4, space=3)
 
     langs = "  |  ".join(f"{lang} ({level})" for lang, level in LANGUAGES)
-    p = add_para(doc, before=4, after=1, line=1.2)
+    p = add_para(doc, before=1, after=0, line=1.15, exact=True, size=9.4)
     set_font(p.add_run("Languages: "), size=9.2, color=GREEN_TEXT, bold=True)
     set_font(p.add_run(langs), size=9.4, color=BODY)
+    shade_para(p, CARD)
     add_bottom_border(p, color=RULE, size=4, space=3)
     return doc
 
 
 def add_job(doc, job):
-    title_p = add_para(doc, before=7, after=0, line=1.12, keep_next=True)
-    title_p.paragraph_format.tab_stops.add_tab_stop(Cm(CONTENT_CM), WD_TAB_ALIGNMENT.RIGHT)
+    title_p = add_para(doc, before=4, after=0, line=1.0, keep_next=True, exact=True, size=11.2)
     set_font(title_p.add_run(job["title"]), size=11.2, color=INK, bold=True)
-    date_run = title_p.add_run("\t" + job["date"])
-    set_font(date_run, size=9, color=MUTED)
     add_left_border(title_p, color=GREEN, size=10, space=5)
     title_p.paragraph_format.left_indent = Cm(0.2)
 
-    org_p = add_para(doc, before=1, after=0, line=1.1, keep_next=True)
+    org_p = add_para(doc, before=1, after=0, line=1.0, keep_next=True, exact=True, size=9.8)
     set_font(org_p.add_run(job["org"]), size=9.8, color=GREEN_TEXT, bold=True)
 
-    loc_p = add_para(doc, before=0, after=2, line=1.1, keep_next=True)
+    loc_p = add_para(doc, before=0, after=0, line=1.0, keep_next=True, exact=True, size=8.8)
     set_font(loc_p.add_run(job["location"]), size=8.8, color=MUTED)
+
+    # Date on its own line after the location, matching the web page's DOM order.
+    date_p = add_para(doc, before=0, after=0, line=1.0, keep_next=True, exact=True, size=9)
+    set_font(date_p.add_run(job["date"]), size=9, color=MUTED)
 
     for b in job["bullets"]:
         bullet(doc, b)
 
-    tech_p = add_para(doc, before=3, after=6, line=1.12)
+    tech_p = add_para(doc, before=3, after=3, line=1.0, exact=True, size=8.6)
     set_font(tech_p.add_run("Tech Stack: "), size=8.6, color=GREEN_TEXT, bold=True)
     set_font(tech_p.add_run(job["tech"]), size=8.6, color=MUTED)
     add_bottom_border(tech_p, color=ENTRY_RULE, size=4, space=5)
@@ -443,26 +451,26 @@ def build(out: Path | None = None):
 
     build_header(doc)
 
-    heading(doc, "Summary", before=7, after=4)
-    summary_p = add_para(doc, SUMMARY, size=9.6, color=BODY, before=0, after=2, line=1.3)
+    heading(doc, "Summary", before=6, after=3)
+    summary_p = add_para(doc, SUMMARY, size=9.6, color=BODY, before=0, after=2, line=1.3, exact=True)
     shade_para(summary_p, CARD)
     add_left_border(summary_p, color=GREEN, size=14, space=6)
     summary_p.paragraph_format.left_indent = Cm(0.25)
 
-    heading(doc, "Skills", before=7, after=4)
+    heading(doc, "Skills", before=6, after=3)
     build_skills(doc)
 
-    heading(doc, "Experience", before=8, after=3)
+    heading(doc, "Experience", before=6, after=2)
     for job in JOBS:
         add_job(doc, job)
 
-    heading(doc, "Education", before=8, after=3)
-    edu_p = add_para(doc, before=0, after=1, line=1.12, keep_next=True)
-    edu_p.paragraph_format.tab_stops.add_tab_stop(Cm(CONTENT_CM), WD_TAB_ALIGNMENT.RIGHT)
+    heading(doc, "Education", before=6, after=2)
+    edu_p = add_para(doc, before=0, after=0, line=1.0, keep_next=True, exact=True, size=10)
     set_font(edu_p.add_run(EDUCATION["degree"]), size=10, color=INK, bold=True)
-    set_font(edu_p.add_run("\t" + EDUCATION["date"]), size=9, color=MUTED)
-    school_p = add_para(doc, before=0, after=0, line=1.12)
+    school_p = add_para(doc, before=0, after=0, line=1.0, keep_next=True, exact=True, size=9.2)
     set_font(school_p.add_run(EDUCATION["school"]), size=9.2, color=MUTED)
+    edu_date_p = add_para(doc, before=0, after=0, line=1.0, exact=True, size=9)
+    set_font(edu_date_p.add_run(EDUCATION["date"]), size=9, color=MUTED)
 
     doc.core_properties.title = f"{NAME} — CV"
     doc.core_properties.author = NAME
