@@ -1,26 +1,59 @@
 #!/usr/bin/env bash
-# Export the generated DOCX to PDF headlessly with Spire.Doc.Free.
+# Export the CV page to PDF using headless Chrome.
 #
-# Requires the x86_64 venv from scripts/setup_pdf_venv.sh (the Spire macOS
-# wheel is a legacy universal build that pip will not install for arm64).
+# The PDF is rendered from index.html itself, so it is pixel-identical to
+# what a visitor sees and to what the browser's own Print action produces.
+# Chrome's PDF writer omits the date/title header, so the output carries no
+# browser chrome.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-VENV="${CV_PDF_VENV:-/tmp/cv-pdf-venv}"
-DOCX="$REPO/docx/Loh-Jyh-Yeong-CV.docx"
+SRC="$REPO/index.html"
+OUT="$REPO/exports/Loh-Jyh-Yeong-CV.pdf"
 
-if [[ ! -f "$DOCX" ]]; then
-  echo "DOCX not found: $DOCX" >&2
-  echo "Run scripts/build_cv.py first." >&2
+CHROME="${CHROME:-}"
+if [[ -z "$CHROME" ]]; then
+  for candidate in \
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    "/Applications/Chromium.app/Contents/MacOS/Chromium" \
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" \
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
+  do
+    if [[ -x "$candidate" ]]; then
+      CHROME="$candidate"
+      break
+    fi
+  done
+fi
+
+if [[ -z "$CHROME" ]]; then
+  echo "Chrome not found. Set CHROME=/path/to/chrome or install it with:" >&2
+  echo "  brew install --cask google-chrome" >&2
   exit 1
 fi
 
-if [[ ! -x "$VENV/bin/python" ]]; then
-  echo "PDF venv not found at $VENV" >&2
-  echo "Run scripts/setup_pdf_venv.sh once to create it." >&2
+if [[ ! -f "$SRC" ]]; then
+  echo "Source not found: $SRC" >&2
   exit 1
 fi
 
-# The venv interpreter is a fat binary; without arch -x86_64 it resolves to
-# arm64 and Spire's x86_64 native library fails to load.
-exec arch -x86_64 "$VENV/bin/python" "$REPO/scripts/export_pdf.py" "$@"
+mkdir -p "$REPO/exports"
+
+# Render to a temp file so a failed run never leaves a truncated PDF in place.
+TMP_OUT="$(mktemp -d)/Loh-Jyh-Yeong-CV.pdf"
+trap 'rm -rf "$(dirname "$TMP_OUT")"' EXIT
+
+"$CHROME" \
+  --headless=new \
+  --disable-gpu \
+  --no-pdf-header-footer \
+  --print-to-pdf="$TMP_OUT" \
+  "file://$SRC" 2>/dev/null
+
+if [[ ! -s "$TMP_OUT" ]]; then
+  echo "PDF generation failed: no output produced." >&2
+  exit 1
+fi
+
+mv "$TMP_OUT" "$OUT"
+echo "$OUT"

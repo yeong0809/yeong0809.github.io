@@ -17,7 +17,7 @@ I remain hands-on in React Native, Next.js, Laravel, Go, and AWS. I also use AI-
 
 I hold a Bachelor Degree of Computer Science in Software Engineering with Honors from Universiti Malaysia Pahang, and work in English, Malay, and native Mandarin.
 
-My CV is available as a [PDF](exports/Loh-Jyh-Yeong-CV.pdf) and as a [Word document](docx/Loh-Jyh-Yeong-CV.docx). I would welcome the chance to discuss how I can help your team deliver.
+My CV is available as a [PDF](exports/Loh-Jyh-Yeong-CV.pdf). I would welcome the chance to discuss how I can help your team deliver.
 
 Yours sincerely,
 **Loh Jyh Yeong**
