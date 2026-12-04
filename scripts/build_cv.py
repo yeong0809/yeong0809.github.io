@@ -53,7 +53,7 @@ SUMMARY = (
     "Hands-on in React Native, Next.js, Laravel, Go, and AWS, with VAPT/ISO27001/OWASP and AI-assisted delivery."
 )
 SKILL_GROUPS = [
-    ("Frontend / Mobile", "React Native, Next.js / React.js"),
+    ("Frontend / Mobile", "React Native, Next.js / React.js, TypeScript"),
     ("Backend", "Laravel, PHP, Go, Java, MySQL, Redis"),
     ("Cloud / DevOps", "AWS (ECS, ECR, EC2, S3, RDS), Docker, Git, Bash Script, GitHub Actions"),
     ("Quality / Observability", "Jest, Detox, Playwright, CloudWatch, Prometheus, Grafana"),
@@ -73,15 +73,15 @@ JOBS = [
         "bullets": [
             "Designed and documented technical architectures, including system diagrams and external integrations across agent-assisted platforms and bank systems (Wealth Management Module, Customer Information System, Notification Management Platform).",
             "Led a 6-person team across mobile, web, and backend, running architecture design reviews, mentoring junior engineers, and holding 99.9% annual uptime on a weekly Monday release cadence.",
-            "Sustained incident response of under 1 hour MTTR for planned work and same-day recovery for unplanned incidents; participated in disaster recovery planning and periodic recovery drills to maintain business continuity.",
             "Reviewed codebases to identify technical risks and enforce code quality and security standards through VAPT, aligned with ISO27001 and OWASP Top 10 practices.",
+            "Developed client, agent, and staff-facing platforms using Next.js and TypeScript and built the mobile app from scratch in React Native, serving 100–200 users at ~100 requests/min across B2C and B2B; deployed web and backend on AWS (EC2, S3, RDS/MySQL, ElastiCache Redis) and on-premise bank servers with secure LDAP and legacy (EOL) support.",
             "Fine-tuned deployment and release cycles for web and mobile using Docker, Bash scripts, Amazon ECS/ECR, and GitHub Actions; implemented CI/CD to automate delivery and shorten release cycles.",
             "Instrumented the platform with CloudWatch, Prometheus, and Grafana for metrics, logs, and alerting, improving visibility into production health alongside Sentry error tracking.",
+            "Sustained incident response of under 1 hour MTTR for planned work and same-day recovery for unplanned incidents; participated in disaster recovery planning and periodic recovery drills to maintain business continuity.",
             "Estimated development effort and evaluated emerging technologies; coordinated with external service providers to scope and manage outsourced delivery, aligning daily Agile stand-ups with product and business goals.",
             "Leveraged AI-assisted development tools (OpenAI Codex, Claude Code, Cursor) to accelerate development, refactoring, debugging, documentation, and code reviews, with GitHub orchestration to automate bug fixes and feature requests while maintaining quality through human validation.",
-            "Developed client, agent, and staff-facing platforms using Next.js and built the mobile app from scratch in React Native, serving 100–200 users at ~100 requests/min across B2C and B2B; deployed web and backend on AWS (EC2, S3, RDS/MySQL, ElastiCache Redis) and on-premise bank servers with secure LDAP and legacy (EOL) support.",
         ],
-        "tech": "Next.js, React.js, React Native, Laravel, Go, Docker, MySQL, Redis, AWS (ECS, ECR, EC2, S3, RDS)",
+        "tech": "Next.js, TypeScript, React.js, React Native, Laravel, Go, Docker, MySQL, Redis, AWS (ECS, ECR, EC2, S3, RDS)",
     },
     {
         "title": "Mobile Developer",
@@ -193,16 +193,43 @@ def add_hyperlink(paragraph, text, url, size=9, color=MUTED, bold=False):
     paragraph._p.append(hyperlink)
 
 
-def add_bottom_border(paragraph, color=GREEN, size=12, space=2):
+def _get_pbdr(paragraph):
+    """Reuse one w:pBdr per paragraph so multiple edges can coexist."""
     ppr = paragraph._p.get_or_add_pPr()
-    pbdr = OxmlElement("w:pBdr")
+    pbdr = ppr.find(qn("w:pBdr"))
+    if pbdr is None:
+        pbdr = OxmlElement("w:pBdr")
+        ppr.append(pbdr)
+    return pbdr
+
+
+def add_bottom_border(paragraph, color=GREEN, size=12, space=2):
     bottom = OxmlElement("w:bottom")
     bottom.set(qn("w:val"), "single")
     bottom.set(qn("w:sz"), str(size))
     bottom.set(qn("w:space"), str(space))
     bottom.set(qn("w:color"), color)
-    pbdr.append(bottom)
-    ppr.append(pbdr)
+    _get_pbdr(paragraph).append(bottom)
+
+
+def add_left_border(paragraph, color=GREEN, size=12, space=6):
+    left = OxmlElement("w:left")
+    left.set(qn("w:val"), "single")
+    left.set(qn("w:sz"), str(size))
+    left.set(qn("w:space"), str(space))
+    left.set(qn("w:color"), color)
+    _get_pbdr(paragraph).append(left)
+
+
+def shade_para(paragraph, fill):
+    """Tint a paragraph background. Pure presentation: no text is added,
+    so ATS extraction order is unchanged."""
+    ppr = paragraph._p.get_or_add_pPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    ppr.append(shd)
 
 
 def set_table_borders(table, color=RULE, size=4, **edges):
@@ -322,7 +349,8 @@ def build_header(doc):
     in a predictable order (name, then contacts).
     """
     p = add_para(doc, before=0, after=0, line=1.0)
-    set_font(p.add_run(NAME), size=22, color=INK, bold=True)
+    set_font(p.add_run(NAME), size=25, color=INK, bold=True)
+    set_character_spacing(p.runs[0], 12)
 
     p = add_para(doc, before=3, after=0, line=1.0)
     set_font(p.add_run(ROLE), size=12.5, color=GREEN_TEXT, bold=True)
@@ -330,7 +358,7 @@ def build_header(doc):
     p = add_para(doc, before=3, after=0, line=1.15)
     set_font(p.add_run(LOCATION), size=9.4, color=MUTED)
 
-    p = add_para(doc, before=2, after=2, line=1.25)
+    p = add_para(doc, before=2, after=4, line=1.25)
     for i, (text, url) in enumerate(CONTACTS):
         if i:
             set_font(p.add_run("  |  "), size=9, color=MUTED)
@@ -348,11 +376,17 @@ def build_skills(doc):
     their skills.
     """
     for idx, (label, items) in enumerate(SKILL_GROUPS):
-        p = add_para(doc, before=(0 if idx == 0 else 1), after=1, line=1.2)
+        p = add_para(doc, before=(3 if idx == 0 else 1), after=1, line=1.2)
         run = p.add_run(f"{label}: ")
         set_font(run, size=9.2, color=GREEN_TEXT, bold=True)
         set_font(p.add_run(items), size=9.4, color=BODY)
         add_bottom_border(p, color=RULE, size=4, space=3)
+
+    langs = "  |  ".join(f"{lang} ({level})" for lang, level in LANGUAGES)
+    p = add_para(doc, before=4, after=1, line=1.2)
+    set_font(p.add_run("Languages: "), size=9.2, color=GREEN_TEXT, bold=True)
+    set_font(p.add_run(langs), size=9.4, color=BODY)
+    add_bottom_border(p, color=RULE, size=4, space=3)
     return doc
 
 
@@ -362,6 +396,8 @@ def add_job(doc, job):
     set_font(title_p.add_run(job["title"]), size=11.2, color=INK, bold=True)
     date_run = title_p.add_run("\t" + job["date"])
     set_font(date_run, size=9, color=MUTED)
+    add_left_border(title_p, color=GREEN, size=10, space=5)
+    title_p.paragraph_format.left_indent = Cm(0.2)
 
     org_p = add_para(doc, before=1, after=0, line=1.1, keep_next=True)
     set_font(org_p.add_run(job["org"]), size=9.8, color=GREEN_TEXT, bold=True)
@@ -408,7 +444,10 @@ def build(out: Path | None = None):
     build_header(doc)
 
     heading(doc, "Summary", before=7, after=4)
-    add_para(doc, SUMMARY, size=9.6, color=BODY, before=0, after=2, line=1.3)
+    summary_p = add_para(doc, SUMMARY, size=9.6, color=BODY, before=0, after=2, line=1.3)
+    shade_para(summary_p, CARD)
+    add_left_border(summary_p, color=GREEN, size=14, space=6)
+    summary_p.paragraph_format.left_indent = Cm(0.25)
 
     heading(doc, "Skills", before=7, after=4)
     build_skills(doc)
@@ -424,14 +463,6 @@ def build(out: Path | None = None):
     set_font(edu_p.add_run("\t" + EDUCATION["date"]), size=9, color=MUTED)
     school_p = add_para(doc, before=0, after=0, line=1.12)
     set_font(school_p.add_run(EDUCATION["school"]), size=9.2, color=MUTED)
-
-    heading(doc, "Languages", before=8, after=3)
-    lang_p = add_para(doc, before=0, after=0, line=1.2)
-    for i, (lang, level) in enumerate(LANGUAGES):
-        if i:
-            set_font(lang_p.add_run("  |  "), size=9, color=MUTED)
-        set_font(lang_p.add_run(lang), size=9.4, color=INK, bold=True)
-        set_font(lang_p.add_run(f" ({level})"), size=9.4, color=BODY)
 
     doc.core_properties.title = f"{NAME} — CV"
     doc.core_properties.author = NAME
