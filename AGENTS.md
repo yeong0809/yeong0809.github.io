@@ -5,105 +5,91 @@ is the CV owner's cover letter; this file holds the engineering detail.
 
 ## What this repo is
 
-A GitHub Pages site serving **Loh Jyh Yeong's** CV, plus the DOCX and PDF
-artefacts generated from the same content.
+A GitHub Pages site serving **Loh Jyh Yeong's** CV, plus a downloadable PDF
+generated from that same page.
 
 Live at <https://yeong0809.github.io/>.
+
+There is no build step and no framework. `index.html` is the single source of
+truth for the content.
 
 ## File map
 
 | Path | Purpose |
 |---|---|
-| `index.html` | The CV page. Single file, no build step, no JS framework. |
+| `index.html` | The CV page and **the content source of truth**. |
 | `assets/css/cv.css` | All styles, design tokens, and print rules. |
 | `assets/favicon.svg`, `assets/og-image.png` | Favicon and social preview. |
 | `assets/og-image.svg` | Editable source for the social preview (1200×630). |
-| `docx/Loh-Jyh-Yeong-CV.docx` | Generated Word CV. Do not hand-edit. |
 | `exports/Loh-Jyh-Yeong-CV.pdf` | Generated PDF. Do not hand-edit. |
-| `scripts/build_cv.py` | DOCX generator. **This is the DOCX source of truth.** |
-| `scripts/export_pdf.py` | DOCX → PDF conversion plus truncation guard. |
-| `scripts/setup_pdf_venv.sh` | Creates the `x86_64` venv Spire requires. |
-| `scripts/export_pdf.sh` | Wrapper that runs the exporter through that venv. |
+| `scripts/export_pdf.sh` | Renders the page to PDF with headless Chrome. |
 | `info.md` | Raw original notes the CV content was derived from. |
 
-## Content lives in two places — keep them in sync
+## Editing content
 
-1. **Web CV** — edit `index.html`.
-2. **DOCX** — edit the constants at the top of `scripts/build_cv.py`, then
-   rebuild. Never edit the `.docx` directly; it is overwritten on every build.
-
-Then regenerate the PDF so all three outputs match. A change is only complete
-when `index.html`, the DOCX, and the PDF all say the same thing.
-
-## Build and export
-
-One-time setup, both venvs live in `/tmp` and are lost on reboot:
+Edit `index.html`, then regenerate the PDF:
 
 ```bash
-python3 -m venv /tmp/cv-venv && /tmp/cv-venv/bin/pip install python-docx
-scripts/setup_pdf_venv.sh          # Spire, see "Rosetta" below
+scripts/export_pdf.sh
 ```
 
-Every content change:
+Commit the regenerated `exports/` file alongside the source change. The page
+and the PDF are the same document, so a change is only complete when both say
+the same thing.
 
-```bash
-/tmp/cv-venv/bin/python scripts/build_cv.py   # writes docx/
-scripts/export_pdf.sh                          # writes exports/
-```
+## The PDF is generated from the page
 
-Commit the regenerated `docx/` and `exports/` alongside the source change.
+`scripts/export_pdf.sh` runs headless Chrome against `index.html` and writes
+`exports/Loh-Jyh-Yeong-CV.pdf`. Consequences worth knowing:
+
+- **The PDF is pixel-identical to the browser's own Print action**, because it
+  is the same renderer on the same markup. There is no second layout to keep
+  in sync.
+- `--no-pdf-header-footer` suppresses Chrome's default date/title header, so
+  the output carries no browser chrome.
+- Chrome is the only dependency. Override the binary with `CHROME=/path/to/chrome`.
+- The script renders to a temp file and only moves it into place on success,
+  so a failed run never leaves a truncated PDF published.
+- The **Print** button in the toolbar uses `window.print()`, which is the same
+  output. Use it if a recruiter wants to print from the browser.
 
 ## Constraints that must not regress
 
-### 1. The DOCX must stay ATS-safe
+### 1. ATS extraction order
 
-The document is deliberately **single column with zero tables**. This is not a
-styling preference; it was chosen after testing real extraction:
-
-- A two-column header made PDF engines emit the phone and email **before** the
-  candidate's name. Most parsers assume line 1 is the name.
-- A multi-column skills table made engines emit all four labels first and all
-  four values afterwards, detaching `AWS` from `Cloud / DevOps`.
-
-Verify after any layout change:
+The PDF's text layer is what an applicant tracking system reads, so the order
+and the words matter more than the styling. Verify after any layout change:
 
 ```bash
-/tmp/cv-venv/bin/python -c "
-import docx2txt; t=docx2txt.process('docx/Loh-Jyh-Yeong-CV.docx')
-print([l for l in t.splitlines() if l.strip()][0])"
+pdftotext exports/Loh-Jyh-Yeong-CV.pdf - | head -8
 ```
 
-The first non-empty line must be `Loh Jyh Yeong`. `python-docx`'s
-`doc.paragraphs` **skips table contents entirely**, so do not use it to check
-this — it will look like the skills section vanished.
+The first lines must be the name, then title, then location, then contacts —
+recruiters' parsers assume the name leads. Section headings must be real text
+(not CSS pseudo-elements), and the skill labels must stay attached to their
+values.
+
+Two Chrome-specific traps, both hit before:
+
+- **`position: absolute` on a pseudo-element reorders the text stream.**
+  Chrome paints such elements in a later layer, so bullets appeared after the
+  lines that followed them. The bullet square is drawn with
+  `background-image` for this reason — do not switch it back to `::before`.
+- **Arial Unicode MS has no usable space glyph in Chrome's PDF writer**, which
+  merges words ("LohJyhYeong"). Stay on plain Arial. It is also not what
+  matches any other renderer, so do not "fix" widths with it.
 
 ### 2. Print CSS is scoped to `@media screen`
 
 At A4 with 12 mm side margins the content box is 186 mm ≈ **703 px**, which is
 *below* the 760 px breakpoint. Unscoped mobile rules therefore fired during
-printing and collapsed the layout to stacked/2×2. Both breakpoints must keep
-their `screen and` prefix, or `Print / Save PDF` diverges from the DOCX.
+printing and collapsed the layout to a stacked, 2×2 grid. Both breakpoints must
+keep their `screen and` prefix.
 
-### 3. Spire runs under Rosetta
+### 3. Page count must stay at 2
 
-`Spire.Doc.Free` ships only `macosx_10_7_universal` (i386/x86_64). pip accepts
-the `universal` tag for `x86_64`/`i386`/`ppc`/`intel` but **never `arm64`**, so
-a normal install on Apple Silicon fails. The venv is created with
-`arch -x86_64 /usr/bin/python3` and **every** invocation goes through
-`arch -x86_64` — the venv interpreter is a fat binary that otherwise resolves
-to arm64 and fails to load the native library.
-
-### 4. The free tier truncates silently
-
-Spire.Doc.Free caps PDF output at roughly **4 pages** (measured: a 5-page doc
-renders as 4) and adds no watermark. `Document.GetPageCount()` reports the
-*true* count, so `export_pdf.py` compares it against the rendered PDF and
-exits non-zero on a short result. It renders to a temp file and only
-`os.replace()`s on success, so a failed run leaves the previous PDF intact —
-do not "simplify" that away.
-
-Current CV is 2 pages, so there is headroom, but a large content addition will
-trip the guard. That is intended: fail loudly rather than publish a truncated CV.
+The PDF is 2 A4 pages. A third page is a bad signal for a CV of this length.
+If content grows, tighten spacing rather than adding pages.
 
 ## Deploy
 
@@ -116,7 +102,7 @@ git add -A && git commit -m "..." && git push origin main
 ### Known state: Pages may still point at `master`
 
 The branch was renamed `master` → `main`. If Pages is still configured for
-`master`, the live site serves stale content and **the download links 404**.
+`master`, the live site serves stale content and **the download link 404s**.
 Fix in Settings → Pages → Source, then Settings → General → Default branch,
 and only then delete the old branch:
 
@@ -138,7 +124,7 @@ owner.
 
 - **Never invent metrics.** Every number in the CV was supplied by the owner.
   If a bullet needs a figure, ask — do not estimate.
-- Dates, company names, and contact details are duplicated across
-  `index.html` and `build_cv.py`; grep both when changing any of them.
-- The CV targets ATS screening: standard section names, no images or icons in
-  the DOCX, real hyperlinks (`tel:`, `mailto:`) in the PDF.
+- Dates, company names, and contact details appear in both `index.html` and
+  the JSON-LD block in its `<head>`; grep both when changing any of them.
+- The CV targets ATS screening: standard section names, no images in the
+  document body, real `tel:` and `mailto:` links.

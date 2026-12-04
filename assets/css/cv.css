@@ -187,7 +187,8 @@ h2::after {
   white-space: normal;
 }
 
-/* Single-column skill rows, matching the DOCX/PDF structure. */
+/* Single-column skill rows: label and values on one line so the
+   extracted text keeps each label attached to its values. */
 .skills-list { margin: 0; }
 .skill-row {
   padding: 6px 10px;
@@ -287,8 +288,8 @@ h2::after {
 }
 
 @media print {
-  /* Match the DOCX/PDF page setup and typography so all three formats
-     render the same CV. Screen styles remain larger for comfortable reading. */
+  /* Print layout: A4 with margins and typography tuned so the printed page
+     matches the downloadable PDF. Screen styles stay larger for reading. */
   body, .page {
     font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
   }

@@ -5,19 +5,6 @@
 .AppleDouble
 ._*
 
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-env/
-.pytest_cache/
-.mypy_cache/
-
-# Node (for local tooling)
-node_modules/
-
 # Secrets
 *.pem
 .env
@@ -33,9 +20,6 @@ node_modules/
 
 # Local scratch output
 scripts/tmp/
-
-# Leftover temp file from a failed scripts/export_pdf.py run
-.*.tmp.pdf
 
 # Tooling state
 .zcode/
