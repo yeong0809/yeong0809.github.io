@@ -5,11 +5,8 @@
   --muted: #5b6570;
   --accent: #06b64e;
   --accent-deep: #046b2f;
-  --tint: #e9faef;
   --rule: #dfe7e1;
-  --chip-border: #cdeed9;
   --shadow: 0 14px 46px rgba(17, 22, 26, 0.12);
-  --radius: 3px;
   --sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --content: 840px;
 }
@@ -177,16 +174,6 @@ h2::after {
   font-size: 13.5px;
   color: #242b31;
 }
-.section-note { margin: -4px 0 12px; font-size: 12px; color: var(--muted); }
-.placeholder {
-  color: #8a4b00;
-  background: #fff6e8;
-  padding: 0 0.2em;
-  border-radius: 2px;
-  font-size: 0.96em;
-  white-space: normal;
-}
-
 /* Single-column skill rows: label and values on one line so the
    extracted text keeps each label attached to its values. */
 .skills-list { margin: 0; }
@@ -269,7 +256,6 @@ h2::after {
   color: var(--muted);
 }
 .tech strong { color: var(--accent-deep); }
-.project .entry-title { margin-bottom: 7px; font-size: 13.5px; color: var(--accent-deep); }
 .education { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
 
 /* Screen only: at A4 print width the content box is ~703px, which would
@@ -289,7 +275,8 @@ h2::after {
 
 @media print {
   /* The PDF is rendered from this same page, so print keeps the screen
-     design intact. Print only removes browser chrome and page furniture. */
+     design intact, scaled to fit A4. Print only removes browser chrome
+     and page furniture. */
   @page { size: A4; margin: 12mm 14mm; }
   :root { --bg: #fff; }
   html, body {
@@ -308,7 +295,6 @@ h2::after {
   /* Letter-spacing splits words in the PDF text layer ("S U M M A RY",
      "LohJyhYeong"), which breaks ATS name detection. Keep it screen-only. */
   h1, h2 { letter-spacing: 0 !important; }
-}
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }

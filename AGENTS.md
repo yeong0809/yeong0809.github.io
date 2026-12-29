@@ -61,11 +61,14 @@ The PDF's text layer is what an applicant tracking system reads, so the order
 and the words matter more than the styling. Verify after any layout change:
 
 ```bash
-pdftotext exports/Loh-Jyh-Yeong-CV.pdf - | head -8
+pdftotext -raw exports/Loh-Jyh-Yeong-CV.pdf - | head -8
 ```
 
 The first lines must be the name, then title, then location, then contacts —
-recruiters' parsers assume the name leads. Section headings must be real text
+recruiters' parsers assume the name leads. Use `-raw` to read the PDF's text
+stream order: plain `pdftotext` applies a spatial heuristic that merges the
+two-column masthead and reports contacts before the title even when the stream
+is correct. Section headings must be real text
 (not CSS pseudo-elements), and the skill labels must stay attached to their
 values.
 
