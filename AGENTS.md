@@ -128,3 +128,11 @@ owner.
   the JSON-LD block in its `<head>`; grep both when changing any of them.
 - The CV targets ATS screening: standard section names, no images in the
   document body, real `tel:` and `mailto:` links.
+- Owner-confirmed figures (do not change without asking): CIS apps = ~RM 500k
+  combined monthly sales across 3 apps; GHL 1,000+ merchants via
+  SDKs/plugins; CIS stress test = 1,000 requests/min; notifications = 10,000+
+  pushes with >50% open rate and support response 2–3 days → hourly; GHL L3
+  response/resolution/escalation weekly → daily; RoboWealth team 0–1 → 6 with
+  3+ engineers mentored (grew in scope, not promoted) at 100–200 users and
+  ~100 requests/min; Java used at GHL (native mobile SDK) and RoboWealth
+  (Spring Boot APIs); Playwright/Detox/Jest used for testing.
