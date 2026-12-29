@@ -135,4 +135,5 @@ owner.
   response/resolution/escalation weekly → daily; RoboWealth team 0–1 → 6 with
   3+ engineers mentored (grew in scope, not promoted) at 100–200 users and
   ~100 requests/min; Java used at GHL (native mobile SDK) and RoboWealth
-  (Spring Boot APIs); Playwright/Detox/Jest used for testing.
+  (Spring Boot APIs); Playwright/Detox/Jest used for testing (Playwright is
+  omitted from the GHL entry because it was released in 2020, after GHL ended).
