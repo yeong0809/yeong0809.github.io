@@ -1,7 +1,7 @@
 # Loh Jyh Yeong
 
 **Technology Lead** · Kuala Lumpur, Malaysia
-[[phone removed]](tel:[phone removed]) · [yeong-0809@hotmail.com](mailto:yeong-0809@hotmail.com) · [LinkedIn](https://my.linkedin.com/in/jyhyeong) · [GitHub](https://github.com/yeong0809)
+[yeong-0809@hotmail.com](mailto:yeong-0809@hotmail.com) · [LinkedIn](https://my.linkedin.com/in/jyhyeong) · [GitHub](https://github.com/yeong0809)
 
 ---
 

@@ -1,6 +1,5 @@
 Loh Jyh Yeong
 Technology Lead
-[phone removed]
 yeong-0809@hotmail.com
 SKILLS
 React Native

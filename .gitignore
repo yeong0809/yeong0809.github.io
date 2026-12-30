@@ -21,5 +21,9 @@
 # Local scratch output
 scripts/tmp/
 
+# Private CV export and the phone number it injects
+exports/private/
+scripts/.phone
+
 # Tooling state
 .zcode/

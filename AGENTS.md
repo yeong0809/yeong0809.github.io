@@ -21,8 +21,9 @@ truth for the content.
 | `assets/css/cv.css` | All styles, design tokens, and print rules. |
 | `assets/favicon.svg`, `assets/og-image.png` | Favicon and social preview. |
 | `assets/og-image.svg` | Editable source for the social preview (1200×630). |
-| `exports/Loh-Jyh-Yeong-CV.pdf` | Generated PDF. Do not hand-edit. |
-| `scripts/export_pdf.sh` | Renders the page to PDF with headless Chrome. |
+| `exports/Loh-Jyh-Yeong-CV.pdf` | Generated public PDF (no phone number). Do not hand-edit. |
+| `scripts/export_pdf.sh` | Renders the public and private PDFs with headless Chrome. |
+| `scripts/.phone` | The phone number, untracked. Required for the private export only. |
 | `info.md` | Raw original notes the CV content was derived from. |
 
 ## Editing content
@@ -52,6 +53,27 @@ the same thing.
   so a failed run never leaves a truncated PDF published.
 - The **Print** button in the toolbar uses `window.print()`, which is the same
   output. Use it if a recruiter wants to print from the browser.
+
+### Two exports: public and private
+
+`scripts/export_pdf.sh` writes both variants from the same page:
+
+- `exports/Loh-Jyh-Yeong-CV.pdf` — the tracked, publicly served copy. No phone.
+- `exports/private/Loh-Jyh-Yeong-CV.pdf` — the copy to send after a recruiter
+  makes contact. Carries the phone row and the JSON-LD `telephone`, spliced
+  into a temporary copy of `index.html` at render time.
+
+The phone number must never enter a tracked file. It lives in `scripts/.phone`
+(one line, gitignored) and `exports/private/` is gitignored too, so neither
+the number nor the private PDF can be pushed or served by GitHub Pages.
+If `scripts/.phone` is missing the script still writes the public PDF and
+skips the private one. `scripts/export_pdf.sh public` and `... private` render
+just one variant. After editing content, check the public PDF carries no
+number:
+
+```bash
+pdftotext exports/Loh-Jyh-Yeong-CV.pdf - | grep -F -f scripts/.phone -c   # must print 0
+```
 
 ## Constraints that must not regress
 
