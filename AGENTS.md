@@ -133,7 +133,12 @@ owner.
   SDKs/plugins; CIS stress test = 1,000 requests/min; notifications = 10,000+
   pushes with >50% open rate and support response 2–3 days → hourly; GHL L3
   response/resolution/escalation weekly → daily; RoboWealth team 0–1 → 6 with
-  3+ engineers mentored (grew in scope, not promoted) at 100–200 users and
-  ~100 requests/min; Java used at GHL (native mobile SDK) and RoboWealth
-  (Spring Boot APIs); Playwright/Detox/Jest used for testing (Playwright is
-  omitted from the GHL entry because it was released in 2020, after GHL ended).
+  3+ engineers mentored from junior to senior at 100–200 users and
+  ~100 requests/min; RoboWealth releases are bi-weekly (weekly only for
+  emergency fixes) at 99.9% annual uptime, with no planned-work MTTR claim;
+  new engineers onboard in under a month; the stress test used flood.io against
+  a 1,000 requests/min target (not a measured ceiling); the owner is the vendor
+  passing VAPT, so no findings-count claim; Java used at GHL (native mobile
+  SDK) and RoboWealth (Spring Boot APIs); Playwright/Detox/Jest used for
+  testing (Playwright is omitted from the GHL entry because it was released in
+  2020, after GHL ended).
